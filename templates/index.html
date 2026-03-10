@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>50 Anos do Isaias</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #fdfcf8; color: #1c2841; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .header-box { background-color: #1c2841; color: #c5a059; padding: 40px 20px; text-align: center; border-bottom: 5px solid #c5a059; }
+        .card { border: 1px solid #c5a059; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .btn-gold { background-color: #c5a059; color: #1c2841; font-weight: bold; border: none; }
+        .btn-gold:hover { background-color: #b08d4a; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="header-box">
+    <h1 class="display-4 font-weight-bold">Isaias</h1>
+    <h3>Celebração de 50 Anos de Vida!</h3>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 mb-4">
+            <div class="card p-4 h-100">
+                <h4 class="text-center mb-4" style="color: #c5a059;">Detalhes da Festa</h4>
+                <p><strong>📅 Data:</strong> 04 de Abril | Sábado</p>
+                <p><strong>⏰ Horário:</strong> 18:00 hrs</p>
+                <p><strong>📍 Local:</strong> ADC Gates</p>
+                <p class="text-muted small">Avenida Santa Maria, ao lado da fábrica 4</p>
+                <hr>
+                <p class="text-center font-weight-bold">Confirme sua presença até <strong>20/03</strong>.</p>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card p-4 h-100">
+                {% if sucesso %}
+                    <div class="text-center my-auto">
+                        <h2 class="mb-4" style="color: #c5a059;">🎉 Confirmado!</h2>
+                        <p class="fs-5 text-dark">Sua resposta foi salva na lista oficial.</p>
+                        <p class="text-muted mb-5">Nos vemos no aniversário do Isaias!</p>
+                        <a href="{{ url_for('editar') }}" class="btn btn-outline-secondary w-100 py-2">Editar minha resposta</a>
+                    </div>
+                {% else %}
+                    <h4 class="text-center mb-4" style="color: #1c2841;">Confirmação de Presença</h4>
+                    <form method="POST" action="/">
+                        <div class="mb-3">
+                            <label class="form-label">Seu Nome Completo</label>
+                            <input type="text" class="form-control" name="nome" value="{{ convidado.nome if convidado else '' }}" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Você poderá comparecer?</label>
+                            <select class="form-select" name="vai_comparecer" id="vai_comparecer" required>
+                                <option value="">Selecione...</option>
+                                <option value="Sim" {% if convidado and convidado.vai_comparecer == 'Sim' %}selected{% endif %}>Sim, estarei lá!</option>
+                                <option value="Não" {% if convidado and convidado.vai_comparecer == 'Não' %}selected{% endif %}>Infelizmente não poderei ir</option>
+                            </select>
+                        </div>
+
+                        {% if convidado and convidado.vai_comparecer == 'Sim' %}
+                            <div id="area_acompanhantes" style="display: block;">
+                        {% else %}
+                            <div id="area_acompanhantes" style="display: none;">
+                        {% endif %}
+                            <div class="mb-3">
+                                <label class="form-label">Quantidade de Acompanhantes (além de você)</label>
+                                <input type="tel" class="form-control" name="qtd_acompanhantes" id="qtd_acompanhantes" value="{{ convidado.qtd_acompanhantes if convidado else 0 }}" min="0">
+                            </div>
+                            <div id="acompanhantes_container" class="mb-3">
+                                {% if nomes_lista %}
+                                    {% for nome_acomp in nomes_lista %}
+                                        <div class="mb-2">
+                                            <input type="text" class="form-control" name="nome_acompanhante[]" value="{{ nome_acomp }}" placeholder="Nome do acompanhante {{ loop.index }}" required>
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mensagem para o Isaias (Opcional)</label>
+                            <textarea class="form-control" name="mensagem" rows="3">{{ convidado.mensagem if convidado else '' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-gold w-100 py-2">
+                            {% if convidado %}Salvar Alterações{% else %}Enviar Confirmação{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const sel = document.getElementById('vai_comparecer');
+    if (sel) {
+        sel.addEventListener('change', function() {
+            document.getElementById('area_acompanhantes').style.display = (this.value === 'Sim') ? 'block' : 'none';
+        });
+
+        document.getElementById('qtd_acompanhantes').addEventListener('input', function() {
+            const qtd = parseInt(this.value) || 0;
+            const container = document.getElementById('acompanhantes_container');
+            const inputs = container.querySelectorAll('input');
+            const nomes = Array.from(inputs).map(i => i.value);
+            container.innerHTML = ''; 
+            for (let i = 0; i < qtd; i++) {
+                container.innerHTML += `<div class="mb-2"><input type="text" class="form-control" name="nome_acompanhante[]" value="${nomes[i] || ''}" placeholder="Nome do acompanhante ${i+1}" required></div>`;
+            }
+        });
+    }
+</script>
+</body>
+</html>
